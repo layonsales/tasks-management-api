@@ -1,0 +1,113 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  member
+}
+
+enum TasksStatus {
+  pending
+  in_progress
+  completed
+}
+
+enum TasksPriority {
+  high
+  medium
+  low
+}
+
+model User {
+  id String @id @default(uuid())
+  name String
+  email String @unique
+  password String
+  role UserRole @default(member)
+
+  teamMember TeamMembers[]
+  assigned_to Tasks[]
+  changed_by TasksHistory[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Teams {
+  id String @id @default(uuid())
+  name String
+  description String?
+
+  teamMember TeamMembers[]
+  teamTask Tasks[]  
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  @@map("teams")
+}
+
+model TeamMembers {
+  id String @id @default(uuid())
+
+  user_id String @map("user_id")
+  team_id String @map("team_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [user_id], references: [id])
+  teams Teams @relation(fields: [team_id], references: [id])
+
+  @@map("team_members")
+}
+
+model Tasks {
+  id String @id @default(uuid())
+  title String
+  description String?
+  status TasksStatus @default(pending)
+  priority TasksPriority @default(low)
+
+  assigned_to String? @map("assigned_to")
+  team_id String? @map("team_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  task_history TasksHistory[]
+
+  assignedTo User? @relation(fields: [assigned_to], references: [id])
+  team Teams? @relation(fields: [team_id], references: [id])
+
+  @@map("tasks")
+}
+
+model TasksHistory {
+  id String @id @default(uuid())
+  task_id String @map("task_id")
+  changed_by String @map("changed_by")
+
+  oldStatus TasksStatus @map("old_status")
+  newStatus TasksStatus @map("new_status")
+
+  changed_at DateTime @default(now()) @map("changed_at")
+
+  task Tasks @relation(fields: [task_id], references: [id])
+  user User @relation(fields: [changed_by], references: [id])
+
+  @@map("tasks_history")
+}
