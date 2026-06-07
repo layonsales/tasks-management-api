@@ -321,7 +321,7 @@ O projeto segue uma arquitetura baseada em:
 Clone o repositório:
 
 ```bash
-git clone https://github.com/SEU-USUARIO/tasks-management-api.git
+git clone https://github.com/layonsales/tasks-management-api.git
 ```
 
 Entre na pasta do projeto:
@@ -571,7 +571,7 @@ Durante o desenvolvimento foram trabalhados conceitos como:
 
 Aplicação disponível em:
 
-https://SEU-PROJETO.onrender.com
+https://tasks-management-api-ybxa.onrender.com
 
 ## Autor
 
